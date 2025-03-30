@@ -1,0 +1,46 @@
+{
+  "name": "iot-frontend",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vue-tsc && vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "@firebasegen/default-connector": "file:dataconnect-generated/js/default-connector",
+    "axios": "^1.8.4",
+    "firebase": "^10.11.1",
+    "main": "^1000.0.1",
+    "mqtt": "^5.5.5",
+    "sweetalert2": "^11.11.0",
+    "vue": "^3.4.21",
+    "vue-router": "^4.3.2",
+    "vuedraggable": "^4.1.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.13.14",
+    "@vitejs/plugin-vue": "^5.0.4",
+    "autoprefixer": "^10.4.20",
+    "daisyui": "^4.12.23",
+    "postcss": "^8.5.1",
+    "tailwindcss": "^3.4.17",
+    "typescript": "^5.8.2",
+    "vite": "^5.4.14",
+    "vue-tsc": "^2.0.6"
+  },
+  "description": "This template should help get you started developing with Vue 3 and TypeScript in Vite. The template uses Vue 3 `<script setup>` SFCs, check out the [script setup docs](https://v3.vuejs.org/api/sfc-script-setup.html#sfc-script-setup) to learn more.",
+  "main": "postcss.config.js",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/chatladawongkanyon/MainAuiia.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/chatladawongkanyon/MainAuiia/issues"
+  },
+  "homepage": "https://github.com/chatladawongkanyon/MainAuiia#readme"
+}
