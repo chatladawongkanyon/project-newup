@@ -29,6 +29,7 @@
 
 
 <script setup>
+const inCarCount = ref(0)
 import { ref, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import mqtt from 'mqtt'
@@ -38,11 +39,7 @@ import { onAuthStateChanged } from 'firebase/auth'
 const router = useRouter()
 const client = mqtt.connect('wss://test.mosquitto.org:8081')
 
-const ir9Prev = ref("0")
-const ir10Prev = ref("0")
-const ir9Count = ref(0)
-const ir10Count = ref(0)
-const inCarCount = ref(0)
+
 
 const debounceMs = 1000
 let lastIR9Time = 0
@@ -51,59 +48,49 @@ let lastIR10Time = 0
 const parkingRows = ref([])
 
 onMounted(() => {
-    // ✅ ไม่เช็ค login แล้วก็ยังทำงานต่อได้
-    client.on("connect", () => {
-      client.subscribe("kmitl/project/parking-layout")
-      client.subscribe("kmitl/project/irsensor/9")
-      client.subscribe("kmitl/project/irsensor/10")
-    })
-
-    client.on("message", (topic, message) => {
-      const msg = message.toString().trim()
-      const now = Date.now()
-
-      if (topic === "kmitl/project/parking-layout") {
-        try {
-          const layout = JSON.parse(msg)
-          parkingRows.value = layout
-
-          layout.flat().forEach(slot => {
-            if (slot.topic) client.subscribe(slot.topic)
-          })
-        } catch (e) {
-          console.error("Failed to parse layout:", e)
-        }
-        return
-      }
-
-      if (topic === "kmitl/project/irsensor/9") {
-        if (msg === "1" && ir9Prev.value === "0" && now - lastIR9Time > debounceMs) {
-          ir9Count.value++
-          lastIR9Time = now
-          updateInCarCount()
-        }
-        ir9Prev.value = msg
-        return
-      }
-
-      if (topic === "kmitl/project/irsensor/10") {
-        if (msg === "1" && ir10Prev.value === "0" && now - lastIR10Time > debounceMs) {
-          ir10Count.value++
-          lastIR10Time = now
-          updateInCarCount()
-        }
-        ir10Prev.value = msg
-        return
-      }
-
-      const slot = parkingRows.value.flat().find(s => s.topic === topic)
-      if (slot) slot.occupied = msg === "1"
-    })
+  client.on("connect", () => {
+    // ✅ subscribe layout และ sensors
+    client.subscribe("kmitl/project/parking-layout")
+    client.subscribe("kmitl/project/irsensor/9")
+    client.subscribe("kmitl/project/irsensor/10")
+    
+    // ✅ subscribe ค่า car count จาก admin
+    client.subscribe("kmitl/project/carcount")
   })
 
-function updateInCarCount() {
-  inCarCount.value = Math.max(0, ir9Count.value - ir10Count.value)
-}
+  client.on("message", (topic, message) => {
+    const msg = message.toString().trim()
+    const now = Date.now()
+
+    // ✅ รับ layout
+    if (topic === "kmitl/project/parking-layout") {
+      try {
+        const layout = JSON.parse(msg)
+        parkingRows.value = layout
+        layout.flat().forEach(slot => slot.topic && client.subscribe(slot.topic))
+      } catch (e) {
+        console.error("Layout parse error:", e)
+      }
+      return
+    }
+
+    // ✅ รับค่า car count จาก admin
+    if (topic === "kmitl/project/carcount") {
+      const count = parseInt(msg)
+      if (!isNaN(count)) {
+        inCarCount.value = count
+      }
+      return
+    }
+
+
+
+    // ✅ update slot status
+    const slot = parkingRows.value.flat().find(s => s.topic === topic)
+    if (slot) slot.occupied = msg === "1"
+  })
+})
+
 
 function isLaneBlock(rowIndex, element) {
   const row = parkingRows.value[rowIndex]

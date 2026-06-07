@@ -20,7 +20,9 @@
           <tbody>
             <tr v-for="sensor in group" :key="sensor.id">
               <td>{{ sensor.name }}</td>
-              <td>{{ getStatusText(sensor.status) }}</td>
+              <td :class="getStatusClass(sensor.status)">
+                {{ getStatusText(sensor.status) }}
+              </td>
             </tr>
           </tbody>
         </table>
@@ -65,9 +67,11 @@ const splitSensors = () => {
 
 client.on("connect", () => {
   console.log("✅ MQTT Connected");
-  sensors.value.forEach((sensor) => {
-    client.subscribe(`kmitl/project/irsensor/${sensor.id}`);
-  });
+
+  // สมัครรับ Topic ไว้ล่วงหน้า รองรับ sensor ID 1-100
+  for (let i = 1; i <= 100; i++) {
+    client.subscribe(`kmitl/project/irsensor/${i}`);
+  }
 });
 
 client.on("message", (topic, message) => {
@@ -77,8 +81,14 @@ client.on("message", (topic, message) => {
 });
 
 const getStatusText = (status) => {
-  if (!status) return "ยังไม่เชื่อมต่อกับระบบ";
-  return status === "1" ? "ตรวจพบรถยนต์" : "ตรวจไม่พบรถยนต์";
+  if (!status) return "📡 ยังไม่เชื่อมต่อกับระบบ";
+  return status === "1" ? "✅ ตรวจพบรถยนต์" : "❌ ตรวจไม่พบรถยนต์";
+};
+
+const getStatusClass = (status) => {
+  if (!status) return "text-gray-500 font-medium";
+  if (status === "1") return "text-green-600 font-bold";
+  return "text-red-500 font-bold";
 };
 
 const addSensor = () => {
@@ -186,6 +196,6 @@ const goToDashboard = () => {
   padding: 12px 22px;
   border-radius: 30px;
   transition: all 0.3s;
-  margin-top: 15px; /* เพิ่มระยะห่างด้านบน */
+  margin-top: 15px;
 }
 </style>

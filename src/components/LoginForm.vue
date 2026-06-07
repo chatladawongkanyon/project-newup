@@ -30,12 +30,14 @@
             class="w-full p-2 mt-1 rounded-md border border-gray-300 focus:border-white focus:ring-white outline-none"
           />
         </div>
+      <div class="flex justify-center">
         <button
           type="submit"
-          class="w-full bg-white text-gray-800 py-2 rounded-md font-bold hover:opacity-90 transition"
+          class="w-48 bg-blue-700 text-white py-2 rounded-md font-bold hover:opacity-90 transition"
         >
           Login
         </button>
+      </div>
         <p v-if="showWarning" class="text-red-500 text-sm mt-2 text-center">
           Please enter both email and password.
         </p>
